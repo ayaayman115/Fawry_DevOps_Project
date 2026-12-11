@@ -141,13 +141,11 @@ Set these under **Settings → CI/CD → Variables** in the appropriate project.
 | `REGISTRY_USER`, `REGISTRY_PASSWORD` | Publisher credentials with registry pull and push access. Store the password as masked and protected. |
 | `FLASK_IMAGE_NAME`, `MYSQL_IMAGE_NAME` | Optional image path suffixes. Defaults are `flaskapp` and `flask-mysql`. |
 | `GITOPS_REPO_URL` | Credential-free HTTPS Git clone URL on the same GitLab instance as the application project. |
-| `GITOPS_PROJECT_ID` | Numeric GitOps project ID. |
-| `GITOPS_TOKEN` | Masked and protected token with `write_repository` and `api` scopes and permission to push an MR branch and open an MR. |
 | `GITOPS_VALUES_FILE` | Path relative to each chart. Default is `values/lab-values.yaml`. |
 | `GITOPS_TARGET_BRANCH` | Target GitOps branch, default `main`. Keep both Argo Applications' `targetRevision` in sync with this setting. |
 | `REGISTRY_PULL_USER`, `REGISTRY_PULL_PASSWORD` | GitOps project deploy-token credentials with `read_registry`. Protect both and mask the password. |
 
-`CI_REGISTRY_IMAGE`, `CI_REGISTRY_USER`, and `CI_REGISTRY_PASSWORD` are supplied by GitLab for the application project. The demo uses its built-in `CI_JOB_TOKEN` to give Argo CD short-lived access to GitOps. The root pipeline sets `APP_SOURCE_DIR` to `gitlab-release/app`; the standalone app project defaults to `.`.
+`CI_REGISTRY_IMAGE`, `CI_REGISTRY_USER`, and `CI_REGISTRY_PASSWORD` are supplied by GitLab for the application project. The release job uses its short-lived `CI_JOB_TOKEN` to open the GitOps MR. The demo uses its own job token to give Argo CD read access to GitOps. See the [application setup](gitlab-release/app/README.md#gitlab-cicd-variables) for the required GitLab allowlist and scopes. The root pipeline sets `APP_SOURCE_DIR` to `gitlab-release/app`; the standalone app project defaults to `.`.
 
 ## 7. GitOps with Argo CD
 

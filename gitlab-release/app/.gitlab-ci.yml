@@ -88,6 +88,7 @@ publish:
 
 deploy-gitops:
   stage: deploy-gitops
+  resource_group: gitops-release
   image: python:3.12-slim
   needs: [publish]
   rules:

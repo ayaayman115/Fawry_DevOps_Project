@@ -6,7 +6,7 @@ The Flask app serves a shared Bucket List at `/flask`. It uses the MySQL stored 
 
 The submitted repositories are [flaskapp-k8s-lab](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab) and [flaskapp-k8s-gitops](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops).
 
-The [passing release pipeline](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/pipelines/3166598483) published both images. Its [deploy-gitops job](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/jobs/18736527368) opened [GitOps MR !2](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops/-/merge_requests/2), which pins both image digests.
+The [passing release pipeline](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/pipelines/3185739748) published both images. Its [deploy-gitops job](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/jobs/18883162862) used GitLab's short-lived CI job token to open [GitOps MR !4](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops/-/merge_requests/4) with both image digests.
 
 ### Reproduce in a new GitLab namespace
 
@@ -36,10 +36,10 @@ Protect the default branches. The application pipeline runs validation on MRs an
 | `REGISTRY_USER`, `REGISTRY_PASSWORD` | Publisher credentials with registry pull and push access. Store the password as masked and protected. |
 | `FLASK_IMAGE_NAME`, `MYSQL_IMAGE_NAME` | Optional image path suffixes. Defaults are `flaskapp` and `flask-mysql`. |
 | `GITOPS_REPO_URL` | Credential-free HTTPS Git clone URL on the same GitLab instance as the application project. |
-| `GITOPS_PROJECT_ID` | Numeric GitOps project ID. |
-| `GITOPS_TOKEN` | Masked and protected token with `write_repository` and `api` scopes and permission to push an MR branch and open an MR. |
 | `GITOPS_VALUES_FILE` | Path relative to each chart. Default is `values/lab-values.yaml`. |
 | `GITOPS_TARGET_BRANCH` | Target GitOps branch, default `main`. Keep both Argo Applications' `targetRevision` in sync with this setting. |
+
+The release job uses GitLab's built-in `CI_JOB_TOKEN`. In the GitOps project's **Settings → CI/CD → Job token permissions**, allowlist the application project with **Repositories → Read and write** and **Merge requests → Read**. Enable Git pushes and cross-project pushes from allowlisted projects. The user who starts the release must also be allowed to create branches and MRs in GitOps. Keep the GitOps target branch protected. The job checks for an existing MR, pushes with GitLab's MR creation options, then verifies the MR URL. GitLab does not start a GitOps pipeline for a job-token push; the normal merge to GitOps main starts validation and makes the manual demo available.
 
 Use a private registry repository and enable an [immutable-tag rule](https://docs.gitlab.com/user/packages/container_registry/immutable_container_tags/) matching `^sha-[0-9a-f]{40}$` where the registry supports it. Both images use the input commit's full SHA. The MR also pins each image by registry digest, so the deployed image stays fixed even on a registry without immutable-tag rules.
 

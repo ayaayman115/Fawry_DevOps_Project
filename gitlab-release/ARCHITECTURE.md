@@ -2,7 +2,7 @@
 
 ## Source and delivery
 
-GitLab hosts the app pipeline and Argo CD manifests in two private projects. The protected app default branch runs a Dockerfile lint and pytest validation, builds both container images, and publishes them to the private registry under full commit SHA tags. The deploy-gitops job opens a merge request in the separate GitOps repository. The MR stores each image's digest so the deployment resolves to the reviewed binary.
+GitLab hosts the app pipeline and Argo CD manifests in two private projects. The protected app default branch runs a Dockerfile lint and pytest validation, builds both container images, and publishes them to the private registry under full commit SHA tags. The deploy-gitops job uses its short-lived GitLab job token to push a release branch and open a merge request in the separate GitOps repository. The GitOps allowlist grants only the Flask project cross-project repository access and merge-request read access. The MR stores each image's digest so the deployment resolves to the reviewed binary.
 
     App commit -> Validate -> Build -> Publish -> GitOps merge request
                          Private registry <- images     |

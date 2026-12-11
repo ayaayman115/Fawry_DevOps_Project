@@ -5,11 +5,14 @@
 - [Private GitLab application repository](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab)
 - [Private GitLab GitOps repository](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops)
 
-## Latest release
+## Latest passing release pipeline
 
-- [Pipeline #3185611449](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/pipelines/3185611449) passed validation, build, and publish. [The publish log](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/jobs/18882302046) records both SHA tags and digests.
-- [The automatic deploy-gitops job](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/jobs/18882302047) received HTTP 401 from GitLab and needs a replacement GitOps token. [Fallback GitOps MR !3](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops/-/merge_requests/3) was opened manually, passed Helm validation, and merged with both verified digests.
-- [Latest two-node demo](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops/-/jobs/18882556299) passed against the MR !3 merge commit. Both nodes were Ready and both Argo CD applications were Synced and Healthy. The job verified NodePort, Flask metrics, ingress self-heal, NetworkPolicy, and MySQL persistence.
+- [Pipeline #3185739748](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/pipelines/3185739748) passed Dockerfile lint, Flask tests, build, publish, and deploy-gitops. [Publish log](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/jobs/18883162861).
+- [The deploy-gitops job](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/-/jobs/18883162862) used GitLab Free's short-lived CI job token and automatically opened [GitOps MR !4](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops/-/merge_requests/4) for app commit `4d85a1c`. The MR is open for review.
+
+## Latest passing two-node demo
+
+- [Demo job #18882556299](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops/-/jobs/18882556299) ran against the earlier [merged GitOps MR !3](https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops/-/merge_requests/3). Both nodes were Ready and both Argo CD applications were Synced and Healthy. The job verified NodePort, Flask metrics, ingress self-heal, NetworkPolicy, and MySQL persistence.
 
 ## Recording and original end-to-end evidence
 
