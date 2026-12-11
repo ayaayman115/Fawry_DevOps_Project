@@ -1,7 +1,7 @@
 image:
   repository: registry.gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/flaskapp
-  tag: sha-d79b6706cea24e4b64234bcd7d336e2f96bd6ac7
-  digest: sha256:e10979d79dd8d29975cbab51a4dc2922d56d0b2b9084662c51491f70d8d2968d
+  tag: sha-77517853ea768140779bcab5c64265784e553d17
+  digest: sha256:393cd764b2c8fd9fef810fc467f92c40f6440c49d8cd6c5e454daeabf1b903e2
 imagePullSecretName: registry-pull
 database:
   host: db-service
