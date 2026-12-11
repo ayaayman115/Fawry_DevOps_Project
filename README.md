@@ -127,78 +127,40 @@ Open:
 
 `http://localhost:5002`
 
-## 5. GitLab CI/CD Pipeline
+## 5. GitLab CI/CD pipeline
 
-The `.gitlab-ci.yml` file defines four stages:
+The root GitLab configuration includes the [release pipeline](gitlab-release/app/.gitlab-ci.yml). Validation runs hadolint on both Dockerfiles and runs the Flask pytest suite. Build packages the images. Publish pushes the full-commit-SHA tags to the private registry. Build, publish, and deploy-gitops run from the protected default branch. Use a privileged Docker-in-Docker runner.
 
-### Validate
-- Checks Python syntax using `py_compile`.
+## 6. GitLab CI/CD variables
 
-### Build
-- Builds the Flask Docker image.
-- Builds the MySQL Docker image.
+Set these under **Settings → CI/CD → Variables** in the appropriate project.
 
-### Publish
-- Authenticates with Docker Hub.
-- Builds both images using `CI_COMMIT_SHA` tags.
-- Pushes both images to Docker Hub.
+| Variable | Value |
+| --- | --- |
+| `IMAGE_REGISTRY` | Image path prefix without a scheme or trailing slash, such as `registry.gitlab.com/group/flaskapp-k8s-lab`. Defaults to `CI_REGISTRY_IMAGE`. |
+| `REGISTRY_USER`, `REGISTRY_PASSWORD` | Publisher credentials with registry pull and push access. Store the password as masked and protected. |
+| `FLASK_IMAGE_NAME`, `MYSQL_IMAGE_NAME` | Optional image path suffixes. Defaults are `flaskapp` and `flask-mysql`. |
+| `GITOPS_REPO_URL` | Credential-free HTTPS Git clone URL on the same GitLab instance as the application project. |
+| `GITOPS_PROJECT_ID` | Numeric GitOps project ID. |
+| `GITOPS_TOKEN` | Masked and protected token with `write_repository` and `api` scopes and permission to push an MR branch and open an MR. |
+| `GITOPS_VALUES_FILE` | Path relative to each chart. Default is `values/lab-values.yaml`. |
+| `GITOPS_TARGET_BRANCH` | Target GitOps branch, default `main`. Keep both Argo Applications' `targetRevision` in sync with this setting. |
+| `REGISTRY_PULL_USER`, `REGISTRY_PULL_PASSWORD` | GitOps project deploy-token credentials with `read_registry`. Protect both and mask the password. |
 
-### Deploy GitOps
-- Creates a GitOps update branch.
-- Updates the image tags in the GitOps deployment manifests.
-- Pushes the update branch to GitLab.
-- Creates a Merge Request targeting `part1`.
-
-Docker-in-Docker requires a GitLab Runner configured to support privileged execution.
-
-## 6. GitLab CI/CD Variables
-
-Configure the following variables under GitLab Project → Settings → CI/CD → Variables:
-
-| Variable | Purpose |
-|---|---|
-| `DOCKERHUB_USERNAME` | Docker Hub username |
-| `DOCKERHUB_TOKEN` | Docker Hub access token with push permission |
-| `GITLAB_TOKEN` | GitLab token with API and repository write permissions |
-
-Store credentials as protected and masked variables where appropriate.
+`CI_REGISTRY_IMAGE`, `CI_REGISTRY_USER`, and `CI_REGISTRY_PASSWORD` are supplied by GitLab for the application project. The demo uses its built-in `CI_JOB_TOKEN` to give Argo CD short-lived access to GitOps. The root pipeline sets `APP_SOURCE_DIR` to `gitlab-release/app`; the standalone app project defaults to `.`.
 
 ## 7. GitOps with Argo CD
 
-Argo CD monitors the GitLab repository:
+[Flask Application](gitlab-release/gitops/argocd/application-flaskapp.yaml) and [MySQL Application](gitlab-release/gitops/argocd/application-mysql.yaml) watch the GitOps project's `main` branch and deploy into `flaskapp-lab`. Both use automated sync and self-heal. See the [GitOps README](gitlab-release/gitops/README.md) for cluster bootstrap and demo steps.
 
-- Repository: `fawry-group6410349/fawry-devops-project`
-- Branch: `part1`
-- Manifest path: `gitops`
-- Destination namespace: `bucketlist`
+## 8. Deployment workflow
 
-The Argo CD Application is defined in:
+1. Push the app change to the protected default branch after review.
+2. GitLab validates, builds, and publishes both images.
+3. The `deploy-gitops` job opens an MR in the separate GitOps project with both image digests.
+4. Merge the GitOps MR, then verify Argo CD sync and the running workloads.
 
-`argocd/application.yaml`
-
-Apply it using:
-
-```bash
-kubectl apply -f argocd/application.yaml
-```
-
-Check the application:
-
-```bash
-kubectl get applications -n argocd
-```
-
-Argo CD uses automated synchronization, pruning, and self-healing to maintain the desired Kubernetes state.
-
-## 8. Deployment Workflow
-
-1. Changes are pushed to the `part1` branch.
-2. GitLab CI/CD validates the Flask application.
-3. Docker images are built.
-4. Images are pushed to Docker Hub with immutable commit SHA tags.
-5. The GitOps manifests are updated in a separate branch.
-6. GitLab CI/CD creates a Merge Request targeting `part1`.
-7. After the Merge Request is merged, Argo CD detects the updated manifests and synchronizes the Kubernetes deployment.
+Sections 9 onward document the original standalone Helm lab. For the submitted release, use the [architecture and verification guide](gitlab-release/ARCHITECTURE.md).
 
 ## 9. Services, Ingress & NodePort (Helm)
 

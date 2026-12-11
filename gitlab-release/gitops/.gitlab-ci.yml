@@ -7,6 +7,8 @@ helm-validate:
     entrypoint: [""]
   script:
     - helm lint flaskapp -f flaskapp/values/lab-values.yaml
+    - helm lint monitoring -f monitoring/values/lab-values.yaml
+    - helm template monitoring monitoring -n monitoring -f monitoring/values/lab-values.yaml > /dev/null
     - helm lint mysql -f mysql/values/lab-values.yaml
     - helm template flaskapp flaskapp -n flaskapp-lab -f flaskapp/values/lab-values.yaml > /dev/null
     - helm template mysql mysql -n flaskapp-lab -f mysql/values/lab-values.yaml > /dev/null

@@ -43,3 +43,12 @@ def test_lists_escaped_wishes(monkeypatch):
     response = bucket_list.app.test_client().get("/flask")
     assert b"&lt;Cairo&gt;" in response.data
     cursor.callproc.assert_called_once_with("sp_GetWishByUser", (0,))
+
+
+def test_metrics_count_application_requests(monkeypatch):
+    monkeypatch.delenv("MYSQL_DATABASE_PASSWORD", raising=False)
+    client = bucket_list.app.test_client()
+    assert client.get("/flask").status_code == 503
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert b'flask_http_request_total{method="GET",status="503"}' in response.data

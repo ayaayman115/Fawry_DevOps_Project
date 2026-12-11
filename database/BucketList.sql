@@ -12,11 +12,6 @@ CREATE TABLE `BucketList`.`tbl_user` (
 
 USE BucketList;
 
-INSERT INTO tbl_user
-values
-(10,'ahmed','ahmed','ahmed');
-
-
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_createUser`(
     IN p_name VARCHAR(20),

@@ -13,8 +13,12 @@ ingress:
   host: ''
   controllerNamespace: ingress-nginx
 nodePort:
-  enabled: false
+  enabled: true
   port: 30080
+  podCIDR: 10.42.0.0/16
+monitoring:
+  enabled: false
+  namespace: monitoring
 resources:
   requests:
     cpu: 100m

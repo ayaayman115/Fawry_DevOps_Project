@@ -13,10 +13,6 @@ CREATE TABLE IF NOT EXISTS tbl_user (
     UNIQUE KEY unique_username (user_username)
 );
 
--- Sample user
-INSERT INTO tbl_user (user_id, user_name, user_username, user_password)
-VALUES (10, 'ahmed', 'ahmed', 'ahmed');
-
 -- Signup procedure
 DROP PROCEDURE IF EXISTS sp_createUser;
 

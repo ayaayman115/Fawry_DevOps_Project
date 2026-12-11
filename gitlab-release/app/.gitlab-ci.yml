@@ -8,6 +8,7 @@ workflow:
     - if: '$CI_COMMIT_BRANCH'
 
 variables:
+  APP_SOURCE_DIR: .
   FLASK_IMAGE_NAME: flaskapp
   MYSQL_IMAGE_NAME: flask-mysql
   GITOPS_VALUES_FILE: values/lab-values.yaml
@@ -19,14 +20,14 @@ dockerfile-lint:
     name: hadolint/hadolint:v2.12.0-alpine
     entrypoint: [""]
   script:
-    - hadolint flaskapp/Dockerfile database/Dockerfile
+    - hadolint "$APP_SOURCE_DIR/flaskapp/Dockerfile" "$APP_SOURCE_DIR/database/Dockerfile"
 
 flask-tests:
   stage: validate
   image: python:3.12-slim
   script:
-    - pip install --no-cache-dir -r flaskapp/requirements.txt pytest
-    - python -m pytest flaskapp
+    - pip install --no-cache-dir -r "$APP_SOURCE_DIR/flaskapp/requirements.txt" pytest
+    - python -m pytest "$APP_SOURCE_DIR/flaskapp"
 
 .docker:
   image: docker:27.5.1-cli
@@ -46,8 +47,8 @@ build:
   extends: .docker
   stage: build
   script:
-    - docker build -t "flaskapp-build:$CI_COMMIT_SHA" flaskapp
-    - docker build -t "mysql-build:$CI_COMMIT_SHA" database
+    - docker build -t "flaskapp-build:$CI_COMMIT_SHA" "$APP_SOURCE_DIR/flaskapp"
+    - docker build -t "mysql-build:$CI_COMMIT_SHA" "$APP_SOURCE_DIR/database"
     - docker save "flaskapp-build:$CI_COMMIT_SHA" "mysql-build:$CI_COMMIT_SHA" | gzip > images.tar.gz
   artifacts:
     paths: [images.tar.gz]
@@ -95,4 +96,4 @@ deploy-gitops:
     - apt-get update && apt-get install -y --no-install-recommends git ca-certificates
     - pip install --no-cache-dir PyYAML==6.0.2
   script:
-    - python ci/deploy_gitops.py
+    - python "$APP_SOURCE_DIR/ci/deploy_gitops.py"

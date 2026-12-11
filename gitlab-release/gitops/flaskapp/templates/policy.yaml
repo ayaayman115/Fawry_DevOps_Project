@@ -18,6 +18,14 @@ spec:
         - podSelector:
             matchLabels:
               role: lab-debug
+        {{- if .Values.monitoring.enabled }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.monitoring.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+        {{- end }}
       ports:
         - {protocol: TCP, port: 8000}
     {{- if .Values.nodePort.enabled }}
@@ -25,6 +33,8 @@ spec:
     - from:
         - ipBlock:
             cidr: 0.0.0.0/0
+            except:
+              - {{ .Values.nodePort.podCIDR | quote }}
       ports:
         - {protocol: TCP, port: 8000}
     {{- end }}

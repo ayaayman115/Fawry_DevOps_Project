@@ -2,9 +2,11 @@ import os
 
 import pymysql
 from flask import Flask, redirect, render_template, request, url_for
+from prometheus_flask_exporter import PrometheusMetrics
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+PrometheusMetrics(app, excluded_paths=[r"^/(metrics|healthz|readyz)$"])
 LAB_LIST_ID = 0
 
 

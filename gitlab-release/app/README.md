@@ -11,7 +11,7 @@ The [passing release pipeline](https://gitlab.com/personal-lab-group7375150/flas
 ### Reproduce in a new GitLab namespace
 
 - **Application repository:** create a private GitLab project named `flaskapp-k8s-lab` and push this checkout to its default branch.
-- **GitOps repository:** create an empty GitLab project named `flaskapp-k8s-gitops`. Export the committed `gitops/` directory as shown below. Its [README](../gitops/README.md) covers the cluster and demo.
+- **GitOps repository:** create an empty GitLab project named `flaskapp-k8s-gitops`. Export the committed `gitlab-release/gitops/` directory as shown below. Its [README](../gitops/README.md) covers the cluster and demo.
 
 Create both projects first. Replace the example GitLab paths and set both projects' default branches to `main`. Seed the GitOps project before starting the application release pipeline.
 
@@ -31,6 +31,7 @@ Protect the default branches. The application pipeline runs validation on MRs an
 
 | Variable | Value |
 | --- | --- |
+| `APP_SOURCE_DIR` | App source path relative to the CI checkout. Defaults to `.`; the GitHub root pipeline uses `gitlab-release/app`. |
 | `IMAGE_REGISTRY` | Image path prefix without a scheme or trailing slash, such as `registry.gitlab.com/group/flaskapp-k8s-lab`. Defaults to `CI_REGISTRY_IMAGE`. |
 | `REGISTRY_USER`, `REGISTRY_PASSWORD` | Publisher credentials with registry pull and push access. Store the password as masked and protected. |
 | `FLASK_IMAGE_NAME`, `MYSQL_IMAGE_NAME` | Optional image path suffixes. Defaults are `flaskapp` and `flask-mysql`. |
@@ -50,8 +51,7 @@ On a successful pipeline, open the URL printed by `deploy-gitops`. Review the tw
 python -m pip install -r flaskapp/requirements.txt pytest
 python -m pytest flaskapp
 hadolint flaskapp/Dockerfile database/Dockerfile
-helm lint gitops/flaskapp -f gitops/flaskapp/values/lab-values.yaml
-helm lint gitops/mysql -f gitops/mysql/values/lab-values.yaml
+
 ```
 
 ## Issues and fixes

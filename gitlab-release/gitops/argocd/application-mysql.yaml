@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://gitlab.example.invalid/lab/flaskapp-k8s-gitops.git
+    repoURL: https://gitlab.com/personal-lab-group7375150/flaskapp-k8s-gitops.git
     targetRevision: main
     path: mysql
     helm:

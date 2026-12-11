@@ -68,7 +68,7 @@ Create a read-only `read_registry` deploy token in the application project and s
 
    Run this first-time setup once. Preserve the MySQL Secret alongside the volume. MySQL's entrypoint applies initialization env vars and SQL only to a fresh data directory. Rotate credentials through MySQL and the Kubernetes Secret together.
 
-4. Replace the placeholder `spec.source.repoURL` in both Application files with the GitOps HTTPS clone URL and commit the change in the GitOps repository. In Argo CD, connect the private repository with a read-only credential. Let the application pipeline publish and open its first MR, then merge the MR to replace both placeholder images.
+4. Both Applications point to the submitted GitOps repository. When reproducing in another project, update both `spec.source.repoURL` values to that project's HTTPS clone URL and commit them. In Argo CD, connect the private repository with a read-only credential. Let the application pipeline publish and open its first MR, then merge the MR to update both image digests.
 
    ```bash
    kubectl apply -f argocd/
@@ -91,7 +91,7 @@ Create a read-only `read_registry` deploy token in the application project and s
    kubectl -n flaskapp-lab logs mysql-0 --tail=20
    ```
 
-4. Confirm the service allows the designated debug pod and that MySQL blocks the same pod. Repeat the Flask test without the debug label to verify that it also blocks unwanted traffic. A timeout is the expected outcome for a denied connection.
+4. Confirm the service allows the designated debug pod and that MySQL blocks the same pod. The NodePort policy excludes the K3s pod CIDR so an unlabeled pod remains blocked from Flask. Set `nodePort.podCIDR` to the pod CIDR of your cluster. MySQL keeps its separate ingress policy in both profiles. A timeout is the expected outcome for a denied connection.
 
    ```bash
    kubectl -n flaskapp-lab run flask-check --rm -i --restart=Never \
@@ -118,5 +118,17 @@ Create a read-only `read_registry` deploy token in the application project and s
 ## Storage and NodePort options
 
 - For a static lab PV, set `storage.static.enabled=true`, `storage.static.nodeName` to the node's `kubernetes.io/hostname` label, and `storage.storageClassName=manual` in the MySQL values. Use a fresh deployment when changing the storage backend.
-- For dynamic NFS, install an NFS provisioner and configure a StorageClass for a reachable export. Set `storage.storageClassName` to that class and leave `storage.static.enabled=false`. Verify the new PVC is `Bound` and its PV's provisioner matches the class. Use a fresh lab or migrate and restore data before changing an existing claim.
-- For the NodePort bonus, enable `nodePort.enabled` in the Flask values in Git. The chart adds an ingress policy rule for external traffic to port 8000 in that profile. After Argo sync, run `curl http://NODE_IP:30080/flask` from a client outside the cluster. Use the default profile for the Flask denied-connectivity test.
+- For dynamic NFS, install the [NFS CSI driver](https://github.com/kubernetes-csi/csi-driver-nfs/tree/master/charts) and give both nodes access to a writable NFSv4.1 export. Fill out and apply `storage/nfs-storageclass.yaml`. In MySQL values set `storage.storageClassName=nfs-csi` and keep `storage.static.enabled=false`. Use a fresh deployment or migrate and restore data before changing an existing claim. After sync, check the PVC is Bound and inspect its PV with `kubectl get pv PV_NAME -o jsonpath='{.spec.csi.driver}'`. Expect `nfs.csi.k8s.io`. The hosted demo uses K3s local-path.
+- The lab profile enables NodePort 30080. The demo curls `/flask` on the isolated k3d network from a container outside Kubernetes. On a standalone lab use `curl -fsS http://NODE_IP:30080/flask`. Disable NodePort for an ingress-only deployment.
+
+## Optional monitoring
+
+Install [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) with release name `monitoring` in namespace `monitoring`. Set `monitoring.enabled: true` in the Flask values and sync the Application after releasing the image that serves `/metrics`. Install the Monitor and Rule after the operator creates the CRDs.
+
+```bash
+helm upgrade --install flask-monitoring ./monitoring -n monitoring -f monitoring/values/lab-values.yaml
+kubectl -n monitoring get servicemonitor,prometheusrule
+kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 9090:9090
+```
+
+In Prometheus, verify that the Flask target is up and that Rules lists `PodNotReady` and `FlaskHighErrorRate`. In an isolated lab, generate repeated application 5xx responses and check that the error-rate alert fires after its configured hold period. Restore the app and confirm it clears. Configure an Alertmanager receiver to test notification delivery.

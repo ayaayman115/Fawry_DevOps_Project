@@ -49,8 +49,11 @@ kubectl -n flaskapp-lab create secret docker-registry registry-pull \
   --docker-password="$REGISTRY_PULL_PASSWORD"
 
 for application in argocd/application-*.yaml; do
-  sed "s|https://gitlab.example.invalid/lab/flaskapp-k8s-gitops.git|$repo_url|g" "$application" |
-    kubectl apply -f -
+  if ! grep -Fxq "    repoURL: $repo_url" "$application"; then
+    echo "Set the repoURL in $application to $repo_url" >&2
+    exit 1
+  fi
+  kubectl apply -f "$application"
 done
 apps=(application/flaskapp-lab application/mysql-lab)
 kubectl -n argocd wait --for="jsonpath={.status.sync.revision}=$CI_COMMIT_SHA" "${apps[@]}" --timeout=420s
@@ -79,6 +82,12 @@ for attempt in {1..45}; do
      curl -kfsS --max-time 5 https://localhost:8443/healthz > /dev/null; then break; fi
   sleep 2
 done
+node_port=$(kubectl -n flaskapp-lab get svc flask-nodeport -o jsonpath='{.spec.ports[0].nodePort}')
+docker run --rm --network k3d-fawry curlimages/curl:8.12.1 \
+  -fsS --retry 8 --retry-all-errors --connect-timeout 5 \
+  "http://k3d-fawry-server-0:${node_port}/flask" > "$tools_dir/nodeport.html"
+grep -qi 'Bucket List' "$tools_dir/nodeport.html"
+echo "NodePort /flask responded on port $node_port."
 node ci/record-demo.cjs
 before=$(kubectl -n flaskapp-lab get ingress flaskapp -o jsonpath='{.metadata.uid}')
 kubectl -n flaskapp-lab delete ingress flaskapp
@@ -130,6 +139,11 @@ for attempt in range(10):
         sleep(3)
 else:
     raise SystemExit("Flask service never responded from the debug pod")
+
+with http.open("http://flask-service.flaskapp-lab.svc.cluster.local/metrics", timeout=5) as response:
+    if b"flask_http_request_total" not in response.read():
+        raise SystemExit("Flask request counters are missing")
+    print("Flask service exposed Prometheus request counters")
 
 try:
     with create_connection((argv[1], 3306), timeout=5):
