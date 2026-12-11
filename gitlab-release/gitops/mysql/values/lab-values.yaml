@@ -1,7 +1,7 @@
 image:
   repository: registry.gitlab.com/personal-lab-group7375150/flaskapp-k8s-lab/flask-mysql
-  tag: sha-77517853ea768140779bcab5c64265784e553d17
-  digest: sha256:18d50506562ebfa8b3cffa3f868cbf84075bd8eb5c9be623cf2d01e00c098597
+  tag: sha-4d85a1c639d1f1744bf318a89ff068f37cd7d8a6
+  digest: sha256:79db0a6e2381edb44358d5f04041d42a9fd492dcc34607f3b3e4786e4c74a836
   pullPolicy: IfNotPresent
 imagePullSecretName: registry-pull
 secretName: mysql-secret
